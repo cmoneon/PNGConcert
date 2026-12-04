@@ -9,7 +9,7 @@
       type: 'file',
       title: 'BeatNinja VS OST',
       subtitle: 'Default Track • Press Play or drop your own music',
-      url: 'audio/BeatNinja-VS-OST.mp3',
+      url: 'audio/BeatNinja-VS-OST.mp3?v=2',
       isBlob: false,
     },
   ];
