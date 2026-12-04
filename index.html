@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PNGConcert — Music Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@400;500;600;700;800&family=Righteous&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="concert-app">
+    <!-- Full-screen Sky, Stars, Spotlights & Atmospheric Glow Canvas -->
+    <canvas id="skyCanvas" class="layer-canvas sky-canvas" aria-hidden="true"></canvas>
+
+    <!-- Sky Header: PNGConcert floating among the stars -->
+    <header class="sky-header">
+      <div class="sky-title-wrap">
+        <h1 class="sky-title" id="skyTitle">
+          <span class="title-png">PNG</span><span class="title-concert">Concert</span>
+        </h1>
+      </div>
+
+      <!-- Quick Top-Right Action Bar -->
+      <div class="top-actions">
+        <button id="openCrowdBtn" class="pill-btn pill-primary" type="button" title="Upload up to 100 crowd photos">
+          <span class="btn-icon">📸</span>
+          <span>Crowd Photos</span>
+          <span class="count-badge" id="crowdCountBadge">0 / 100</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Main Stage (The Stage IS the Music Player Window) -->
+    <main class="stage-zone" aria-label="Concert Stage Music Player">
+      <div class="stage-structure" id="stageStructure">
+        <!-- Overhead Lighting Truss -->
+        <div class="stage-truss-top">
+          <div class="truss-bar"></div>
+        </div>
+
+        <div class="stage-body">
+          <!-- Left Speaker Stack -->
+          <aside class="speaker-stack speaker-left" aria-hidden="true">
+            <div class="truss-pillar"></div>
+            <div class="speaker-cab">
+              <div class="woofer woofer-top"><div class="woofer-cone"></div></div>
+              <div class="woofer woofer-bottom"><div class="woofer-cone"></div></div>
+            </div>
+          </aside>
+
+          <!-- Central Stage LED Screen = Music Player Window -->
+          <section class="player-stage-screen" id="playerWindow" aria-label="Music Player">
+            <!-- Live Spectrum Visualizer Canvas inside the Stage Screen -->
+            <canvas id="stageVizCanvas" class="stage-viz-canvas" aria-hidden="true"></canvas>
+
+            <div class="player-overlay">
+              <!-- Player Top Row: Now Playing + Source Selector -->
+              <div class="player-top-row">
+                <div class="now-playing">
+                  <div class="track-meta">
+                    <div class="track-title" id="trackTitle">BeatNinja VS OST</div>
+                    <div class="track-sub" id="trackSub">Default Track • Press Play or drop your own music</div>
+                  </div>
+                </div>
+
+                <div class="source-actions">
+                  <label class="stage-chip-btn" for="audioUploadInput" title="Upload MP3, WAV, OGG, M4A files">
+                    <span>🎵 Upload Music</span>
+                    <input
+                      id="audioUploadInput"
+                      type="file"
+                      accept="audio/*"
+                      multiple
+                      hidden
+                    />
+                  </label>
+                  <button id="desktopAudioBtn" class="stage-chip-btn" type="button" title="Capture desktop or browser tab audio (check 'Share audio' in the prompt)">
+                    🖥️ Desktop Audio
+                  </button>
+                </div>
+              </div>
+
+              <!-- Demo Synth Preset / Playlist Selector Strip -->
+              <div class="playlist-strip" id="playlistStrip">
+                <!-- Populated dynamically with built-in beats + uploaded tracks -->
+              </div>
+
+              <!-- Progress / Seek Bar -->
+              <div class="seek-row">
+                <span class="time-label" id="currentTime">0:00</span>
+                <input
+                  type="range"
+                  id="seekBar"
+                  class="stage-slider seek-slider"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="0"
+                  aria-label="Seek track position"
+                />
+                <span class="time-label" id="durationTime">0:00</span>
+              </div>
+
+              <!-- Playback Transport + Volume + Bounce Energy -->
+              <div class="controls-row">
+                <div class="transport-group">
+                  <button id="prevBtn" class="icon-ctrl" type="button" title="Previous Track" aria-label="Previous Track">
+                    ⏮
+                  </button>
+                  <button id="playPauseBtn" class="play-btn" type="button" title="Play / Pause (Space)" aria-label="Play or Pause">
+                    <span id="playIcon">▶</span>
+                  </button>
+                  <button id="nextBtn" class="icon-ctrl" type="button" title="Next Track" aria-label="Next Track">
+                    ⏭
+                  </button>
+                </div>
+
+                <div class="sliders-group">
+                  <div class="mini-slider-wrap" title="Volume">
+                    <span class="mini-icon" id="volumeIcon">🔊</span>
+                    <input
+                      type="range"
+                      id="volumeSlider"
+                      class="stage-slider mini-slider"
+                      min="0"
+                      max="1"
+                      step="0.01"
+                      value="0.8"
+                      aria-label="Volume"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Speaker Stack -->
+          <aside class="speaker-stack speaker-right" aria-hidden="true">
+            <div class="speaker-cab">
+              <div class="woofer woofer-top"><div class="woofer-cone"></div></div>
+              <div class="woofer woofer-bottom"><div class="woofer-cone"></div></div>
+            </div>
+            <div class="truss-pillar"></div>
+          </aside>
+        </div>
+
+        <!-- Stage Deck Floor Lip -->
+        <div class="stage-deck">
+          <div class="stage-deck-glow"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Foreground Interactive Bouncing Crowd Canvas -->
+    <canvas id="crowdCanvas" class="layer-canvas crowd-canvas"></canvas>
+
+    <!-- Subtle Bottom Hint -->
+    <div class="pit-hint" id="pitHint">
+      Drop photos or music anywhere
+    </div>
+
+    <!-- Global Drag & Drop Overlay -->
+    <div id="dropOverlay" class="drop-overlay" hidden>
+      <div class="drop-overlay-card">
+        <div class="drop-overlay-icon">🎸</div>
+        <div class="drop-overlay-title">Drop Photos or Music Here!</div>
+        <div class="drop-overlay-sub">Images join the crowd (up to 100) • Audio files load onto the stage</div>
+      </div>
+    </div>
+
+    <!-- Slide-Over Drawer: Crowd Photo Uploader & Manager (Up to 100 Photos) -->
+    <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+    <aside id="crowdDrawer" class="crowd-drawer" aria-hidden="true" aria-label="Crowd Photo Manager">
+      <div class="drawer-header">
+        <div>
+          <h2>Crowd Members</h2>
+          <p class="drawer-sub">Upload up to <strong>100 photos</strong> (PNG, JPG, WebP, GIF)</p>
+        </div>
+        <button id="closeCrowdBtn" class="close-btn" type="button" aria-label="Close crowd manager">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Upload Dropzone -->
+        <label class="upload-dropzone" id="photoDropzone" for="photoUploadInput">
+          <span class="upload-icon">🖼️</span>
+          <span class="upload-title">Click or drop crowd photos here</span>
+          <span class="upload-meta" id="uploadSlotsLeft">100 of 100 slots available</span>
+          <input
+            id="photoUploadInput"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            multiple
+            hidden
+          />
+        </label>
+
+        <!-- Crowd Display Options -->
+        <div class="crowd-options">
+          <div class="option-row">
+            <label for="frameStyleSelect">Photo Style</label>
+            <select id="frameStyleSelect" class="option-select">
+              <option value="png">Original / Transparent PNG</option>
+              <option value="sticker">White Sticker Outline</option>
+              <option value="circle">Circle Cutout</option>
+              <option value="magic">Auto Remove Solid Background</option>
+            </select>
+          </div>
+
+          <div class="option-row">
+            <label for="crowdModeSelect">Crowd Roster</label>
+            <select id="crowdModeSelect" class="option-select">
+              <option value="fill">Fill Pit (Clone My Photos)</option>
+              <option value="mix">Mix Mine + Starter Crowd</option>
+              <option value="only">Only My Uploaded Photos</option>
+            </select>
+          </div>
+
+          <div class="option-row">
+            <label for="weirdClonesSlider">Weird Clones (<span id="weirdClonesVal">50</span>%)</label>
+            <input
+              type="range"
+              id="weirdClonesSlider"
+              class="stage-slider"
+              min="0"
+              max="100"
+              step="1"
+              value="50"
+              aria-label="Percentage of duplicate images with strange effects"
+            />
+          </div>
+
+          <div class="option-row">
+            <label for="crowdSizeSlider">Pit Size (<span id="crowdSizeVal">50</span>)</label>
+            <input
+              type="range"
+              id="crowdSizeSlider"
+              class="stage-slider"
+              min="10"
+              max="100"
+              step="1"
+              value="50"
+            />
+          </div>
+        </div>
+
+        <!-- Uploaded Photos Count & Clear -->
+        <div class="roster-header">
+          <span id="rosterCountText">Uploaded Photos: 0 / 100</span>
+          <button id="clearPhotosBtn" class="text-danger-btn" type="button" disabled>Remove All</button>
+        </div>
+
+        <!-- Notice / Warning Banner -->
+        <div id="drawerNotice" class="drawer-notice" hidden></div>
+
+        <!-- Grid of Uploaded Thumbnails -->
+        <div id="photoGrid" class="photo-grid">
+          <div class="empty-grid-msg">
+            No custom photos uploaded yet — starter concert PNGs are currently vibing in the pit!
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Scripts (ordered so it works cleanly over http:// or file://) -->
+  <script src="js/characters.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
